@@ -1,4 +1,5 @@
 import gzip
+import gzip
 import hashlib
 import json
 import tempfile
@@ -154,6 +155,12 @@ class BuildMapData(unittest.TestCase):
     def test_risposta_dei_rifugi_incompleta(self):
         with self.assertRaises(BadSource):
             self.build([run()], [lift()], huts=self.huts(remark="runtime error: Query timed out"))
+
+    def test_il_nome_viene_dal_contenuto_e_non_dalla_compressione(self):
+        self.build([run()], [lift()])
+        name = self.index()["areas"]
+        text = gzip.decompress((self.out / name).read_bytes())
+        self.assertEqual(name, f"areas.{hashlib.sha256(text).hexdigest()[:10]}.json.gz")
 
     def test_pacchetto_per_l_app(self):
         self.build([run()], [lift()])

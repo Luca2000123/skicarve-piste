@@ -244,9 +244,10 @@ def searchable(features, areas):
 
 
 def write(folder, name, value):
-    text = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
-    data = gzip.compress(text.encode(), 9, mtime=0)
-    path = f"{name}.{hashlib.sha256(data).hexdigest()[:10]}.json.gz"
+    text = json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode()
+    data = gzip.compress(text, 9, mtime=0)
+    # L'impronta è del contenuto: compresso, cambia da un computer all'altro.
+    path = f"{name}.{hashlib.sha256(text).hexdigest()[:10]}.json.gz"
     (folder / path).parent.mkdir(parents=True, exist_ok=True)
     (folder / path).write_bytes(data)
     return path
